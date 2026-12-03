@@ -1,18 +1,16 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Center, ContactShadows, Environment, Lightformer, OrbitControls, useGLTF } from '@react-three/drei'
+import { ContactShadows, Environment, Lightformer, OrbitControls, useGLTF } from '@react-three/drei'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import * as THREE from 'three'
 import { Bag, type TextureMode } from './Bag'
 
-type ModelId = 'procedural' | 'trellis' | 'hunyuan' | 'triposg'
 type View = 'full' | 'close' | 'side' | 'top'
 
-const AI_MODELS: Record<Exclude<ModelId, 'procedural'>, string> = {
-  trellis: './models/trellis.glb',
-  hunyuan: './models/hunyuan.glb',
-  triposg: './models/triposg.glb',
-}
+// GLB externo opcional (scan de fotogrametria, saída de IA etc.): ?glb=./models/arquivo.glb
+// Só aceita caminho relativo do próprio site.
+const rawGlb = new URLSearchParams(window.location.search).get('glb')
+const glbUrl = rawGlb && /^\.?\/?[\w\-/.]+\.glb$/.test(rawGlb) && !rawGlb.includes('..') ? rawGlb : null
 
 const VIEWS: Record<View, { pos: [number, number, number]; target: [number, number, number] }> = {
   full: { pos: [1.2, 2.3, 7.4], target: [0, 1.6, 0] },
@@ -22,7 +20,6 @@ const VIEWS: Record<View, { pos: [number, number, number]; target: [number, numb
 }
 
 const params = new URLSearchParams(window.location.search)
-const initialModel = (params.get('model') as ModelId) || 'procedural'
 const initialTex = (params.get('tex') as TextureMode) || 'procedural'
 const initialView = (params.get('view') as View) || 'full'
 const initialRotate = params.get('rotate') === '1'
@@ -64,13 +61,14 @@ function GlbModel({ url }: { url: string }) {
     const size = box.getSize(new THREE.Vector3())
     const k = 2.5 / Math.max(size.y, 1e-6)
     s.scale.setScalar(k)
+    // Assenta no chão (y = 0) e centraliza em x/z.
+    s.updateMatrixWorld(true)
+    const b = new THREE.Box3().setFromObject(s)
+    const c = b.getCenter(new THREE.Vector3())
+    s.position.set(-c.x, -b.min.y, -c.z)
     return s
   }, [scene])
-  return (
-    <Center bottom position={[0, 0, 0]}>
-      <primitive object={obj} />
-    </Center>
-  )
+  return <primitive object={obj} />
 }
 
 /** Prato giratório: gira a peça com a luz parada, como num estúdio de produto. */
@@ -105,7 +103,6 @@ function CameraRig({ view }: { view: View }) {
 }
 
 export default function App() {
-  const [model, setModel] = useState<ModelId>(initialModel)
   const [tex, setTex] = useState<TextureMode>(initialTex)
   const [view, setView] = useState<View>(initialView)
   const [rotate, setRotate] = useState(initialRotate)
@@ -122,7 +119,7 @@ export default function App() {
         <Suspense fallback={null}>
           <Studio />
           <Turntable on={rotate}>
-            {model === 'procedural' ? <Bag mode={tex} /> : <GlbModel url={AI_MODELS[model]} />}
+            {glbUrl ? <GlbModel url={glbUrl} /> : <Bag mode={tex} />}
           </Turntable>
           <ContactShadows position={[0, 0.001, 0]} opacity={0.55} scale={6} blur={2.6} far={2.5} resolution={512} color="#4a3a33" />
         </Suspense>
@@ -133,16 +130,7 @@ export default function App() {
       {!hideUi && (
         <div className="panel">
           <div className="brand">By Raquel · POC 3D</div>
-          <label>
-            Modelo
-            <select value={model} onChange={(e) => setModel(e.target.value as ModelId)}>
-              <option value="procedural">(a) Procedural + foto</option>
-              <option value="trellis">(c) IA: TRELLIS</option>
-              <option value="hunyuan">(c) IA: Hunyuan3D-2</option>
-              <option value="triposg">(c) IA: TripoSG</option>
-            </select>
-          </label>
-          {model === 'procedural' && (
+          {!glbUrl && (
             <label>
               Textura
               <select value={tex} onChange={(e) => setTex(e.target.value as TextureMode)}>

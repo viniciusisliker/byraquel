@@ -20,10 +20,10 @@ Limite das fotos atuais: todas têm **960×1280 px** (compressão de WhatsApp). 
 
 | | (a1) Procedural (shader) | (a2) Procedural + textura da foto | (b) Fotogrametria / splat (com fotos 360°) | (c) IA imagem→3D |
 |---|---|---|---|---|
-| **Relevo dos pontos** | Alto e nítido em qualquer zoom, mas "limpo demais" (parece massinha no close) | Médio: cara de fio de verdade, mas mole no close (60 px por gomo esticados) | Malha: médio-alto (relevo grosso na malha, fino na textura). Splat: o mais alto, mostra até as fibras | _ver seção (c)_ |
-| **Fidelidade à peça real** | Média: forma e cor certas, ponto estilizado | Média-alta no material; a forma é a mesma estilizada | Altíssima: é a própria peça | _ver seção (c)_ |
-| **Peso no celular** | ~360 KB gz de JS (three/R3F/drei, compartilhado) + **0 KB** de textura; ~200 mil triângulos; textura gerada em ~0,1 s (desktop) | igual a (a1) + **68 KB** de textura | GLB: 2–5 MB (Meshopt + KTX2). Splat: 3–10 MB (SOG/SPZ) | GLB 1–30 MB antes de otimizar |
-| **Custo** | R$ 0 | R$ 0 | R$ 0 a ~US$ 18/mês (app); dá pra fazer 100% grátis no desktop | Grátis (open source) ou US$ 0,30–0,50 por modelo nos pagos |
+| **Relevo dos pontos** | Alto e nítido em qualquer zoom, mas "limpo demais" (parece massinha no close) | Médio: cara de fio de verdade, mas mole no close (60 px por gomo esticados) | Malha: médio-alto (relevo grosso na malha, fino na textura). Splat: o mais alto, mostra até as fibras | Baixo-médio (esperado): o relevo vira pintura na textura sobre superfície lisa. **Não testado aqui** |
+| **Fidelidade à peça real** | Média: forma e cor certas, ponto estilizado | Média-alta no material; a forma é a mesma estilizada | Altíssima: é a própria peça | Média (esperado): a frente sai parecida, mas costas, laterais e base são inventadas; a corrente costuma virar um borrão |
+| **Peso no celular** | ~360 KB gz de JS (three/R3F/drei, compartilhado) + **0 KB** de textura; ~200 mil triângulos; textura gerada em ~0,1 s (desktop) | igual a (a1) + **68 KB** de textura | GLB: 2–5 MB (Meshopt + KTX2). Splat: 3–10 MB (SOG/SPZ) | GLB 1–30 MB antes de otimizar (dá pra otimizar como em (b)) |
+| **Custo** | R$ 0 | R$ 0 | R$ 0 a ~US$ 18/mês (app); dá pra fazer 100% grátis no desktop | Grátis (open source, mas precisa de GPU ou de conta HF) ou ~US$ 0,30–0,50 por modelo nos pagos (precisam de conta) |
 | **Tempo** | Feito. Cada modelo novo de bolsa = ~1 dia de modelagem (forma + ponto próprios) | +1 h por bolsa (recorte + script) | 30–45 min de fotos + 1–2 h de processamento e limpeza por bolsa | Minutos por bolsa, mais limpeza |
 | **Esforço da Raquel** | Nenhum | 1 foto frontal boa (perto, luz difusa, arquivo original) | Uma sessão de fotos por bolsa (roteiro abaixo) | 1 foto boa |
 
@@ -52,6 +52,8 @@ O que foi feito (`poc/src/`):
 | ![](poc-3d/a-forma-sem-textura.png) | ![](poc-3d/a-procedural-lado.png) | ![](poc-3d/a-procedural-cima.png) |
 
 Vídeo girando (~9 s, gravado com Playwright): [`poc-3d/a-giro.mp4`](poc-3d/a-giro.mp4)
+
+O viewer também carrega qualquer GLB do próprio site com `?glb=./models/arquivo.glb` (escala, centraliza e assenta no chão). Testei com um GLB de teste; é por aí que o scan de (b) ou uma saída de (c) entra no mesmo estúdio de luz.
 
 ### O que aprendi com (a)
 
@@ -121,8 +123,47 @@ Não dá pra executar sem fotos em volta da peça, então segue o **roteiro pra 
 
 ## (c) IA de imagem para 3D
 
-_Em andamento._
+**Resultado: não consegui gerar nenhum modelo de graça, sem conta.** Nada foi pago e nenhuma conta foi criada.
+
+Entrada preparada: a foto 02 recortada, com o fundo removido (rembg `isnet-general-use`) e centralizada num quadrado. A remoção de fundo comeu parte da corrente do lado direito, o que já mostra uma fragilidade do caminho com uma foto só.
+
+![](poc-3d/c-entrada-ia.png)
+
+| Ferramenta | Como tentei | Resultado |
+|---|---|---|
+| **TRELLIS** (Microsoft, open source) | Space `microsoft/TRELLIS` via `gradio_client`, anônimo | ❌ Space quebrado do lado do HF: `CONFIG_ERROR` (versão do torch incompatível com ZeroGPU). Nenhum endpoint respondeu |
+| **Hunyuan3D-2** (Tencent, open source) | Space `tencent/Hunyuan3D-2`, `/generation_all` e `/shape_generation` | ❌ `You have exceeded your ZeroGPU runs limit. Authenticate with a Hugging Face token…` (repeti 5 min depois, mesmo erro) |
+| **TripoSG** (VAST/Tripo, open source) | Space `VAST-AI/TripoSG`, `/run_segmentation` e `/image_to_3d` | ❌ `exceeded your ZeroGPU quota (90s requested vs. 0s left)`. A cota anônima fica em 0 (o IP do container provavelmente é compartilhado) |
+| Rodar local | — | ❌ O container não tem GPU (4 CPUs, sem CUDA); esses modelos precisam de GPU NVIDIA |
+| **Meshy** | não executado | Precisa de conta. Grátis: ~100 créditos/mês (~20 por modelo), com download limitado no plano grátis |
+| **Tripo** (site) | não executado | Precisa de conta. Grátis: ~200–300 créditos/mês (20–40 por modelo), fila padrão |
+| **Rodin / Hyper3D** | não executado | Precisa de conta. Poucos créditos de cadastro e marca d'água no teste; planos a partir de ~US$ 15–30/mês |
+
+Os preços e cotas acima vêm de páginas de comparação de nov/2026 e divergem entre si. Confira na página de cada um antes de usar.
+
+**O que esperar (opinião, não testado aqui):** com uma foto só de frente, esses modelos acertam a silhueta e o volume geral, mas **inventam costas, laterais e base**, e o relevo fino do crochê sai pintado na textura em cima de uma superfície quase lisa (no close fica pior que o (a1)). A corrente, que é fina e metálica, costuma virar uma faixa ou um borrão. Serve pra miniatura de catálogo, não pra close premium. Com 3–4 vistas (frente, costas, lado), o Hunyuan3D-2 e o Rodin aceitam multivista e melhoram bastante. Mesmo assim, o relevo continua sendo o ponto fraco.
+
+**Pra tentar de novo de graça**: `poc/scripts/ia_image_to_3d.py` já está pronto pro TripoSG e o Hunyuan3D-2. Com uma conta HF gratuita (que é decisão do Vinícius, não minha), basta exportar `HF_TOKEN` no terminal e rodar. A outra opção é rodar local num PC com GPU NVIDIA de 12 GB ou mais. O GLB gerado abre no viewer com `?glb=`.
 
 ## Recomendação
 
-_Em andamento._
+**Agora (sem fotos novas):**
+
+1. **Não colocar 3D em todas as bolsas ainda.** O site premium sai com fotos boas. O 3D da concha entra como destaque, usando o **(a) com as texturas combinadas**: forma procedural + relevo procedural (nítido) + albedo e variação vindos da foto (cara de fio real). Isso resolve o "massinha" do (a1) e a moleza do (a2) num mesmo material. É ~1 dia de ajuste em cima deste POC.
+2. **Pedir pra Raquel reenviar as fotos atuais como arquivo original** (Drive/WeTransfer, não WhatsApp). Só isso já multiplica a resolução da textura derivada.
+3. **Não investir em IA imagem→3D** pra peça principal agora: o relevo e a fidelidade são justamente o que ela erra, e as opções grátis estão travadas atrás de conta ou GPU.
+
+**Quando vierem as fotos 360° (roteiro acima):**
+
+1. **Fotogrametria → GLB otimizado** (RealityScan desktop, grátis) vira o padrão de todas as bolsas: fiel, 2–5 MB, roda no celular e encaixa direto no viewer deste POC (`?glb=`), com a mesma luz de estúdio. Corrente e ferragens procedurais por cima.
+2. **Gaussian splat** (mesmas fotos) como "modo uau" opcional na página da bolsa, com o viewer Spark, carregado só quando a pessoa toca.
+3. Fazer primeiro **uma bolsa só (a concha)** de ponta a ponta antes de pedir as outras 12 sessões de fotos. Assim a Raquel só investe tempo depois de ver o resultado.
+
+### Fontes (preços e status dos apps, consultadas em dez/2026)
+
+- Polycam: [preços](https://poly.cam/pricing), [formatos de export](https://learn.poly.cam/hc/en-us/articles/27756102599572-What-File-Types-Can-Polycam-Export)
+- KIRI Engine: [preços](https://www.kiriengine.app/pricing), [Basic vs Pro](https://www.kiriengine.app/blog/kiri-engine-basic-vs-pro), [4.0 sem limite de export](https://all3dp.com/4/kiri-engines-free-4-0-update-gives-you-unlimited-photogrammetry-exports/)
+- RealityScan: [app grátis (Epic)](https://www.epicgames.com/site/en-US/news/epic-games-releases-free-realityscan-ios-app-for-3d-scanning)
+- Luma: [fim do Flythroughs em 01/01/2026](https://radiancefields.com/luma-ai-to-sunset-flythroughs-on-january-1-2026), [App Store](https://apps.apple.com/br/app/id1615849914)
+- Spark (splat em three.js): [sparkjs.dev](https://sparkjs.dev/), [GitHub](https://github.com/sparkjsdev/spark)
+- IA 3D: [Meshy: preços e créditos](https://docs.meshy.ai/webapp/pricing), [Hyper3D: preços](https://hyper3d.ai/pricing), [comparativo de preços (nov/2026)](https://www.3daistudio.com/3d-generator-ai-comparison-alternatives-guide/ai-3d-generator-pricing-compared), [comparativo Sloyd](https://sloyd.ai/blog/3d-ai-price-comparison)
