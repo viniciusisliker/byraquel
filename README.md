@@ -1,6 +1,6 @@
 # By Raquel
 
-Site das bolsas de crochê autoral da Raquel. Next.js (export estático) + React Three Fiber, publicado no GitHub Pages em `https://viniciusisliker.github.io/byraquel/`.
+Site das bolsas de crochê autoral da Raquel. Next.js (export estático), publicado no GitHub Pages em `https://viniciusisliker.github.io/byraquel/`.
 
 ## Rodar
 
@@ -24,7 +24,13 @@ mkdir -p /tmp/site && ln -sfn "$PWD/out" /tmp/site/byraquel && python3 -m http.s
 - `src/lib/config.ts`: número do WhatsApp (único lugar), prazo, regiões de entrega e o link `wa.me` com a mensagem pronta.
 - `src/lib/catalogo.ts`: as 13 bolsas (nome, ponto, alça, uma linha de descrição).
 - `public/bolsas/`: fotos tratadas (AVIF + WebP, 480/960). O tratamento está documentado em `docs/fotos.md`.
-- `src/components/three/`: cena 3D. **É uma aproximação feita por código**, não o escaneamento da peça.
+- `public/bolsas/catalogo/`: catálogos do Dalí (3:4). Padrão e passo a passo para as outras bolsas em `docs/catalogo-dali.md`.
+- `public/media/`: vídeo da abertura (AV1, VP9, H.264, sem áudio) e poster. Gerados por `scripts/dali-video.sh`.
+- `public/texturas/`: recortes reais de ponto e ferragem (cartela e faixa de textura). Gerados por `scripts/texturas.py`.
+- `assets/dali/`: arquivos-fonte do Dalí. **Não vão para o build.**
+- `src/components/HeroVideo.tsx`: vídeo da abertura (só poster com movimento reduzido ou economia de dados).
+- `src/components/Etiqueta.tsx`: etiqueta By Raquel (proposta, a aprovar).
+- `src/components/BagStage.tsx` e `src/components/three/`: cena 3D aproximada. **Fora da página desde a entrada do vídeo do Dalí**, mas o código continua funcionando (é só voltar a usar `<BagStage />`).
 - `src/components/Motion.tsx`: Lenis + GSAP ScrollTrigger.
 - `.github/workflows/pages.yml`: deploy no Pages a cada push na `main`.
 
@@ -34,4 +40,4 @@ GSAP + ScrollTrigger roda fora do ciclo de render do React (sem re-render por fr
 
 ## Documentos
 
-`docs/moodboard.md`, `docs/paleta.md`, `docs/cena-3d.md`, `docs/copy.md`, `docs/fotos.md` e o brief em `docs/tasks/byraquel-1.md`.
+`docs/moodboard.md`, `docs/paleta.md`, `docs/cena-3d.md`, `docs/copy.md`, `docs/fotos.md`, `docs/catalogo-dali.md`, os briefs em `docs/tasks/` e os prints antes/depois em `docs/dali/`.

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { canUse3D, useReducedMotion } from "@/lib/useClientPrefs";
 import { BagPanel } from "./BagPanel";
 import { Foto } from "./Foto";
+import "./BagStage.css";
 
 // three.js só baixa quando o palco entra na tela (fica fora do bundle inicial)
 const BagScene = dynamic(() => import("./three/BagScene"), { ssr: false });

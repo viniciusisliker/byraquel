@@ -6,10 +6,14 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 
 /**
- * Motion do site inteiro.
- * GSAP + ScrollTrigger: linhas do tempo precisas, scrub ligado ao scroll e integração direta com o Lenis,
- * tudo fora do ciclo de render do React (sem re-render a cada frame).
- * Com prefers-reduced-motion: nada de Lenis, nada de animação; o conteúdo já nasce visível.
+ * Motion do site inteiro. Cada animação tem um porquê:
+ * - título da abertura sobe linha por linha (leitura no ritmo do "ponto por ponto");
+ * - a etiqueta assenta no fio como se tivesse acabado de ser pendurada na bolsa;
+ * - as costuras entre seções são "pespontadas" quando entram na tela: marcam a passagem de uma parte para outra;
+ * - as fotos sobem de baixo para cima (como tirar a peça do saquinho), uma vez só;
+ * - a textura do combinado tem um parallax curto, que dá relevo ao ponto.
+ * GSAP + ScrollTrigger rodam fora do ciclo de render do React. Lenis só com mouse (no toque o nativo é melhor).
+ * Com prefers-reduced-motion: nada disso roda e o conteúdo já nasce visível (tudo é `from`, aplicado via JS).
  */
 export function Motion() {
   useEffect(() => {
@@ -19,97 +23,98 @@ export function Motion() {
     gsap.registerPlugin(ScrollTrigger);
     document.documentElement.classList.add("com-motion");
 
-    // scroll suave só em ponteiro fino; no toque o nativo do celular já é melhor e mais leve
     const finePointer = window.matchMedia("(pointer: fine)").matches;
     let lenis: Lenis | undefined;
     const tick = (time: number) => lenis?.raf(time * 1000);
+    const limpa: Array<() => void> = [];
     if (finePointer) {
-      lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.9 });
+      lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9 });
       lenis.on("scroll", ScrollTrigger.update);
       gsap.ticker.add(tick);
       gsap.ticker.lagSmoothing(0);
-      // âncoras internas passam pelo Lenis
       document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
-        a.addEventListener("click", (e) => {
+        const clique = (e: MouseEvent) => {
           const id = a.getAttribute("href");
           if (!id || id === "#") return;
           const alvo = document.querySelector(id);
           if (!alvo) return;
           e.preventDefault();
-          lenis?.scrollTo(alvo as HTMLElement, { offset: -24 });
-        });
+          lenis?.scrollTo(alvo as HTMLElement, { offset: -72 });
+        };
+        a.addEventListener("click", clique);
+        limpa.push(() => a.removeEventListener("click", clique));
       });
     }
 
     const ctx = gsap.context(() => {
-      // entrada do hero: palavras sobem de dentro de uma máscara
-      gsap.from("[data-split] .palavra > span", {
-        yPercent: 110,
-        duration: 1.2,
+      // abertura
+      gsap.from("[data-linhas] .linha-mascara > span", {
+        yPercent: 105,
+        duration: 1.3,
         ease: "expo.out",
-        stagger: 0.06,
-        delay: 0.15,
+        stagger: 0.09,
+        delay: 0.1,
       });
-      gsap.from("[data-hero-fade]", { opacity: 0, y: 16, duration: 1, ease: "power3.out", stagger: 0.1, delay: 0.6 });
-      gsap.from(".palco", { opacity: 0, scale: 0.96, duration: 1.6, ease: "power3.out", delay: 0.2 });
+      gsap.from("[data-hero-fade]", { opacity: 0, y: 14, duration: 1, ease: "power3.out", stagger: 0.1, delay: 0.55 });
+      gsap.from(".hero__video", { clipPath: "inset(100% 0 0 0)", duration: 1.5, ease: "expo.inOut", delay: 0.05 });
+      gsap.from(".hero__peca figcaption", { opacity: 0, duration: 1, delay: 1.1 });
 
-      // revelações no scroll
-      gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
+      // etiqueta pendurada: desce pelo fio e balança até parar
+      gsap.from(".etiqueta--pendurada", { y: -40, opacity: 0, duration: 0.6, ease: "power2.out", delay: 1 });
+      gsap.from(".etiqueta--pendurada .etiqueta__corpo", {
+        rotate: 14,
+        duration: 2.4,
+        ease: "elastic.out(1, 0.25)",
+        delay: 1,
+      });
+
+      // fotos sobem de dentro do quadro, uma vez
+      gsap.utils.toArray<HTMLElement>("[data-revela]").forEach((el) => {
         gsap.from(el, {
-          opacity: 0,
-          y: 40,
-          duration: 1.1,
-          ease: "power3.out",
+          clipPath: "inset(100% 0 0 0)",
+          duration: 1.3,
+          ease: "expo.out",
           scrollTrigger: { trigger: el, start: "top 88%", once: true },
         });
       });
 
-      // cards do catálogo entram em cascata por linha
-      ScrollTrigger.batch(".card", {
-        start: "top 90%",
-        once: true,
-        onEnter: (els) =>
-          gsap.from(els, { opacity: 0, y: 60, duration: 1, ease: "power3.out", stagger: 0.08, overwrite: true }),
+      // texto entra junto
+      gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
+        gsap.from(el, {
+          opacity: 0,
+          y: 28,
+          duration: 1,
+          ease: "power3.out",
+          scrollTrigger: { trigger: el, start: "top 90%", once: true },
+        });
       });
 
-      // imagens do processo com leve parallax
+      // amostras da cartela entram uma depois da outra, como se fossem presas no cartão
+      ScrollTrigger.batch("[data-amostra]", {
+        start: "top 92%",
+        once: true,
+        onEnter: (els) => gsap.from(els, { opacity: 0, y: 18, duration: 0.8, ease: "power3.out", stagger: 0.05 }),
+      });
+
+      // costura: o pesponto corre da esquerda para a direita quando a linha entra na tela
+      gsap.utils.toArray<HTMLElement>(".costura svg").forEach((el) => {
+        gsap.from(el, {
+          clipPath: "inset(0 100% 0 0)",
+          duration: 1.8,
+          ease: "power2.inOut",
+          scrollTrigger: { trigger: el, start: "top 85%", once: true },
+        });
+      });
+
+      // relevo: parallax curto
       gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((el) => {
         gsap.fromTo(
           el,
-          { yPercent: -6 },
-          { yPercent: 6, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } },
+          { yPercent: -4 },
+          { yPercent: 4, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } },
         );
       });
-
-      // linha fina que cresce sob os títulos de seção
-      gsap.utils.toArray<HTMLElement>(".secao__linha").forEach((el) => {
-        gsap.from(el, { scaleX: 0, transformOrigin: "left", duration: 1.4, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 90%", once: true } });
-      });
     });
-
-    // botões "magnéticos" (só com mouse)
-    const limpa: Array<() => void> = [];
-    if (finePointer) {
-      document.querySelectorAll<HTMLElement>("[data-magnetico]").forEach((el) => {
-        const xTo = gsap.quickTo(el, "x", { duration: 0.5, ease: "power3.out" });
-        const yTo = gsap.quickTo(el, "y", { duration: 0.5, ease: "power3.out" });
-        const move = (e: PointerEvent) => {
-          const r = el.getBoundingClientRect();
-          xTo((e.clientX - (r.left + r.width / 2)) * 0.18);
-          yTo((e.clientY - (r.top + r.height / 2)) * 0.3);
-        };
-        const sai = () => {
-          xTo(0);
-          yTo(0);
-        };
-        el.addEventListener("pointermove", move);
-        el.addEventListener("pointerleave", sai);
-        limpa.push(() => {
-          el.removeEventListener("pointermove", move);
-          el.removeEventListener("pointerleave", sai);
-        });
-      });
-    }
 
     return () => {
       limpa.forEach((f) => f());

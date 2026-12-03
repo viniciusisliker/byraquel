@@ -2,9 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import { PRAZO, REGIOES_ENTREGA, whatsappLink } from "@/lib/config";
-import { Foto } from "./Foto";
+import { bolsas } from "@/lib/catalogo";
+import { FotoCatalogo } from "./Foto";
 
-const MODELO = "Branca perolada com corrente dourada";
+const BOLSA = bolsas.find((b) => b.slug === "branca-perolada")!;
+const MODELO = BOLSA.nome;
 
 export function BagPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -31,7 +33,7 @@ export function BagPanel({ open, onClose }: { open: boolean; onClose: () => void
           <span aria-hidden>×</span>
         </button>
 
-        <p className="rotulo">crochê autoral · feito à mão pela Raquel</p>
+        <p className="rotulo">nº 01 · feita à mão pela Raquel</p>
         <h2 id="painel-titulo" className="painel__titulo">
           Branca perolada
         </h2>
@@ -69,8 +71,8 @@ export function BagPanel({ open, onClose }: { open: boolean; onClose: () => void
         </dl>
 
         <figure className="painel__foto">
-          <Foto slug="branca-perolada" alt="Foto da bolsa branca perolada com corrente dourada" sizes="320px" />
-          <figcaption>A peça de verdade. O 3D acima é uma aproximação.</figcaption>
+          <FotoCatalogo bolsa={BOLSA} sizes="(max-width: 720px) 80vw, 360px" />
+          <figcaption>Imagem de estúdio feita a partir da peça da Raquel.</figcaption>
         </figure>
 
         <a className="botao botao--cheio" href={whatsappLink(MODELO)} target="_blank" rel="noopener noreferrer">

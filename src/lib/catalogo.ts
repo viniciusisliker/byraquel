@@ -1,5 +1,11 @@
 /**
  * Catálogo a partir das 13 fotos reais (tratadas em public/bolsas).
+ *
+ * Imagem de cada bolsa:
+ * - `dali: true`  → usa o catálogo do Dalí em public/bolsas/catalogo/<slug>-{480,960}.{avif,webp} (3:4).
+ * - sem `dali`    → usa a foto recortada (public/bolsas/<slug>-*) sobre um fundo de estúdio em CSS
+ *                   que imita o padrão do Dalí (parede rosa e grafite, piso rosado). Mesmo quadro 3:4,
+ *                   então trocar uma pela outra não mexe no layout. Passo a passo em docs/catalogo-dali.md.
  * Nomes vêm da lista informada pelo Vinícius; descrições citam só o que se vê na foto.
  * Medidas, fio e preço: a confirmar com a Raquel (por isso não aparecem).
  */
@@ -9,6 +15,8 @@ export type Bolsa = {
   linha: string; // uma frase curta, só o que a foto mostra
   ponto: string;
   alca: string;
+  /** já tem catálogo do Dalí gerado (ver docs/catalogo-dali.md) */
+  dali?: boolean;
 };
 
 export const bolsas: Bolsa[] = [
@@ -18,6 +26,7 @@ export const bolsas: Bolsa[] = [
     linha: "Nervuras torcidas de cima a baixo, num branco com brilho de pérola.",
     ponto: "Relevo em cordões torcidos",
     alca: "Corrente dourada entrelaçada com o fio",
+    dali: true,
   },
   {
     slug: "fendi-aro-dourado",
