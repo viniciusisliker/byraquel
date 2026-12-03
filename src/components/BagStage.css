@@ -1,0 +1,70 @@
+/* Estilos do palco 3D (BagStage). Saíram do globals.css quando o vídeo do Dalí entrou na abertura;
+   ficam aqui, junto do componente, para o 3D continuar funcionando se voltar a ser usado. */
+.palco {
+  position: relative;
+  /* menor que a tela, pra nunca prender o scroll no celular */
+  height: min(78svh, 720px);
+  border-radius: 28px;
+  background: radial-gradient(120% 90% at 50% 30%, #fffaf8 0%, var(--rosa-cha) 70%, #ead5d0 100%);
+  overflow: hidden;
+}
+.palco canvas {
+  touch-action: pan-y;
+}
+.palco__poster {
+  all: unset;
+  cursor: pointer;
+  position: absolute;
+  inset: 8% 14% 12%;
+  display: grid;
+  place-items: center;
+}
+.palco__poster img {
+  max-height: 100%;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 30px 30px rgb(91 74 76 / 0.22));
+  transition: transform 0.8s var(--ease);
+}
+.palco__poster:hover img {
+  transform: translateY(-6px) scale(1.01);
+}
+.palco__dica {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  text-align: center;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--grafite-suave);
+  pointer-events: none;
+}
+.dev {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  max-width: min(360px, calc(100% - 28px));
+  font-size: 0.72rem;
+  line-height: 1.45;
+  z-index: 2;
+}
+.dev__botao {
+  font: inherit;
+  font-family: ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px dashed var(--grafite-suave);
+  background: rgb(250 246 244 / 0.85);
+  color: var(--grafite);
+  cursor: pointer;
+}
+.dev__painel {
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgb(43 41 44 / 0.88);
+  color: var(--porcelana);
+}

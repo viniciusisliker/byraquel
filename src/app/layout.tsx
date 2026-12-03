@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource/cormorant-garamond/300.css";
-import "@fontsource/cormorant-garamond/400.css";
-import "@fontsource/cormorant-garamond/400-italic.css";
-import "@fontsource/cormorant-garamond/500.css";
-import "@fontsource-variable/manrope";
+// Fraunces (serifa com tamanho óptico: no título fica dramática, no texto corrido fica calma)
+// e DM Mono para etiquetas, fichas e legendas (a "letra de máquina" da etiqueta costurada).
+import "@fontsource-variable/fraunces/opsz.css";
+import "@fontsource-variable/fraunces/opsz-italic.css";
+import "@fontsource/dm-mono/latin-400.css";
 import "./globals.css";
 import { Motion } from "@/components/Motion";
 
