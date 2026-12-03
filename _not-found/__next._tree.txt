@@ -1,4 +1,4 @@
-:HL["/byraquel/_next/static/chunks/1yc7wfpata4fu.css","style"]
+:HL["/byraquel/_next/static/chunks/05y0y3nix-blj.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"TaH5I6p-iPcrjnqPAqdei","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"X6b6WNfMpArh4FxCt_Qcb","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
