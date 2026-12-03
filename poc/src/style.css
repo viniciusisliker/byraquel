@@ -1,0 +1,67 @@
+html,
+body,
+#root,
+.app {
+  margin: 0;
+  height: 100%;
+  background: #efe7e1;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #3b2f2a;
+}
+.app {
+  position: relative;
+  touch-action: none;
+}
+.panel {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  width: min(260px, calc(100vw - 60px));
+  background: rgba(255, 250, 246, 0.82);
+  backdrop-filter: blur(8px);
+  border-radius: 14px;
+  font-size: 13px;
+  box-shadow: 0 4px 24px rgba(60, 40, 30, 0.08);
+}
+.brand {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+}
+.panel label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.panel label.check {
+  flex-direction: row;
+  align-items: center;
+}
+.panel select,
+.panel button {
+  font: inherit;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid #d9c8bf;
+  background: #fff;
+  color: inherit;
+}
+.row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.panel button.on {
+  background: #3b2f2a;
+  color: #fff;
+  border-color: #3b2f2a;
+}
+.hint {
+  margin: 0;
+  opacity: 0.6;
+  font-size: 12px;
+}

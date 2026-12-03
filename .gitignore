@@ -1,0 +1,7 @@
+node_modules/
+dist/
+fotos-originais/
+*.local
+.DS_Store
+poc/test-results/
+*.tsbuildinfo
